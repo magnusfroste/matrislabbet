@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Matrislabbet – logiska mönster i 3×3</title>
+  <meta name="description" content="Öva på matrisuppgifter: nio rutor, den sista saknas – vilken av sex figurer passar? Regler som rotation, en av varje, lägg ihop och släck dubbla, från lätt till kluring, och ett testläge.">
+  <meta name="skolappar:version" content="1.0.0">
+  <meta name="skolappar:updated" content="2026-12-04">
+  <meta name="theme-color" content="#34407a">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+  <!-- Skolappar's snippet: anonymous counts of how the app is used, for its maker. Remove the line to opt out. -->
+  <script src="https://www.skolappar.org/kotten.js" defer></script></head>
+<body>
+  <main id="app" class="app">
+    <!-- Top left is Kotten's (Skolappar's home button): the bar starts to the right of it (style.css, .bar) -->
+    <header class="bar">
+      <button class="back" id="back" type="button" hidden aria-label="Tillbaka till stationerna">‹ Stationer</button>
+      <span class="score" id="score" aria-live="polite">⭐ 0</span>
+      <button class="icon" id="sound" type="button" aria-label="Ljud på" aria-pressed="true">🔊</button>
+    </header>
+
+    <section class="screen" id="home">
+      <h1>Matrislabbet</h1>
+      <p class="lead">Nio rutor i ett mönster – den sista saknas. Vilken av sex figurer passar? Den sortens uppgifter finns i logiktester för sommarjobb, jobb och vissa skolor. Här lär du dig reglerna bakom dem.</p>
+      <div class="stations">
+        <button class="station" data-go="learn" type="button"><span class="glyph" id="glyph-learn" aria-hidden="true"></span><b>Så funkar det</b><small>åtta regler, en i taget</small><i id="star-learn"></i></button>
+        <button class="station" data-go="n12" type="button"><span class="glyph" id="glyph-n12" aria-hidden="true"></span><b>Nivå 1–2</b><small>en eller två saker ändras</small><i id="star-n12"></i></button>
+        <button class="station" data-go="n3" type="button"><span class="glyph" id="glyph-n3" aria-hidden="true"></span><b>Nivå 3</b><small>lägg ihop, släck, räkna</small><i id="star-n3"></i></button>
+        <button class="station" data-go="n4" type="button"><span class="glyph" id="glyph-n4" aria-hidden="true"></span><b>Nivå 4</b><small>tre regler eller kolumnvis</small><i id="star-n4"></i></button>
+        <button class="station" data-go="n5" type="button"><span class="glyph" id="glyph-n5" aria-hidden="true"></span><b>Nivå 5 – Kluring</b><small>3–4 regler, svar som nästan stämmer</small><i id="star-n5"></i></button>
+        <button class="station" data-go="test" type="button"><span class="glyph" id="glyph-test" aria-hidden="true"></span><b>Testläge</b><small>20 matriser, allt svårare</small><i id="star-test"></i></button>
+        <button class="station" data-go="endless" type="button"><span class="glyph" id="glyph-endless" aria-hidden="true"></span><b>Oändligt läge</b><small>nya matriser hela tiden</small><i id="star-endless"></i></button>
+        <button class="station" data-go="build" type="button"><span class="glyph" id="glyph-build" aria-hidden="true"></span><b>Bygg din egen</b><small>välj regler – ge en kompis</small><i></i></button>
+      </div>
+      <p class="note">Tips: titta på <b>en sak i taget</b> (formen, färgen, strecken …), kolla både rader och kolumner, och gissa svaret <b>innan</b> du tittar på alternativen.</p>
+      <div class="row"><button class="secondary" type="button" data-go="info">För läraren</button></div>
+      <p class="fine">Gratis, utan konto och utan reklam. Ingenting om dig lämnar enheten – stjärnorna sparas bara här.</p>
+    </section>
+
+    <!-- Station 1: the rules, one per screen, each with a live model; then "which rule?" -->
+    <section class="screen" id="learn" hidden>
+      <h2>Så funkar det <span class="count" id="learn-count"></span></h2>
+      <div id="learn-pages">
+        <div class="pager" id="learn-dots" role="tablist" aria-label="Reglerna"></div>
+        <div class="card lesson" id="learn-page" aria-live="polite"></div>
+        <div class="row nav"><button class="back" type="button" id="learn-prev">‹ Förra</button><button class="secondary" type="button" id="learn-next">Nästa ›</button><button class="primary" type="button" id="learn-go">Prova: vilken regel?</button></div>
+      </div>
+      <div id="learn-play" hidden></div>
+      <div id="learn-result"></div>
+    </section>
+
+    <!-- Stations 2–5: rounds of six puzzles from the bank; app.js fills them -->
+    <section class="screen" id="n12" hidden></section>
+    <section class="screen" id="n3" hidden></section>
+    <section class="screen" id="n4" hidden></section>
+    <section class="screen" id="n5" hidden></section>
+
+    <!-- Station 6: the test -->
+    <section class="screen" id="test" hidden>
+      <h2>Testläge <span class="count" id="test-count"></span></h2>
+      <div id="test-intro" class="intro">
+        <p class="task">20 matriser som blir svårare och svårare – som i ett riktigt test. Du får inget svar förrän på slutet. Välj den figur du tror på och tryck <b>Nästa</b>. Ingen gissning är förbjuden.</p>
+        <label class="switch"><input type="checkbox" id="test-timer"> <span>Tidtagning (40 sekunder per uppgift – bara för att du ska se tiden, inget dras av)</span></label>
+        <button class="primary" type="button" id="test-go">Starta testet</button>
+      </div>
+      <div id="test-play" hidden></div>
+      <div id="test-result"></div>
+    </section>
+
+    <!-- Station 7: endless practice, generated on the spot with the same checks -->
+    <section class="screen" id="endless" hidden>
+      <h2>Oändligt läge <span class="count" id="endless-count"></span></h2>
+      <div id="endless-intro" class="intro">
+        <p class="task">Nya matriser som skapas just nu – samma kontroller som i banken: exakt ett svar passar. Välj nivå.</p>
+        <div class="levels" id="endless-levels" role="radiogroup" aria-label="Nivå"></div>
+        <button class="primary" type="button" id="endless-go">Kör åtta matriser</button>
+      </div>
+      <div id="endless-play" hidden></div>
+    </section>
+
+    <!-- Build your own: choose rules, see the matrix, give it to a friend -->
+    <section class="screen" id="build" hidden>
+      <h2>Bygg din egen</h2>
+      <p class="task">Välj regler. Appen bygger en matris som följer dem – och kontrollerar att bara ett svar passar. Ge den till en kompis och se om hen hittar reglerna.</p>
+      <div class="card" id="build-form"></div>
+      <div class="row"><button class="primary" type="button" id="build-go">Bygg matrisen</button><button class="back" type="button" id="build-show" hidden>Visa svaret</button></div>
+      <p class="say" id="build-say" aria-live="polite"></p>
+      <div id="build-out"></div>
+    </section>
+
+    <section class="screen" id="info" hidden>
+      <h2>För läraren</h2>
+      <div class="card prose">
+        <p><b>Vad appen tränar.</b> Logiskt resonerande med figurer: att se ett mönster, beskriva regeln med ord och använda den för att förutsäga det som saknas. Varje matris skapas av regler (rotation, förflyttning, en av varje, lägg ihop, släck dubbla, gemensamt, dra ifrån, räkna) och kontrolleras med kod: exakt ett av de sex svaren passar, och ingen annan enkel regel ger ett annat svar.</p>
+        <p><b>Lgr22, matematik åk 7–9:</b></p>
+        <ul id="lgr"></ul>
+        <p><b>Så kan du använda den i en lektion.</b></p>
+        <ol>
+          <li>Visa en matris för klassen (1024 × 768 eller större). Låt eleverna beskriva regeln med ord innan någon säger ett svar.</li>
+          <li>Eleverna kör ”Så funkar det” och en nivå i par: en löser, den andra frågar ”vilken sak tittar du på – och varför?”.</li>
+          <li>Avsluta med ”Bygg din egen”: varje par bygger en matris åt ett annat par och förklarar regeln efteråt.</li>
+        </ol>
+        <p><b>Ärligt om tester.</b> Matrisuppgifter används i en del logiktester vid rekrytering och antagning. Att öva gör att man känner igen formatet och blir lugnare och snabbare – men det ”höjer inte IQ”. Det som tränas på riktigt är strategin: en sak i taget, rader och kolumner, förutsäg och uteslut.</p>
+        <p><b>Upplägg.</b> Nivå 1–5 har 20 kontrollerade matriser var (100 totalt, samma för alla). En omgång är sex matriser; den som missas kommer tillbaka en gång, och efter två missar i rad blir nästa lite lättare. Ledtrådar finns i tre steg. Testläget har 20 matriser och visar resultat per nivå och vilka regeltyper som var svårast. Tidtagningen är av från början.</p>
+        <p><b>Integritet.</b> Inget konto, ingen inloggning. Stjärnor sparas bara på enheten. Appen skickar anonyma antal (start, omgång klar) till Skolappar – inget om eleven.</p>
+      </div>
+    </section>
+  </main>
+  <script src="core.js"></script>
+  <script src="puzzles.js"></script>
+  <script src="bank.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
